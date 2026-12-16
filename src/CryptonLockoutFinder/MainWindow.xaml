@@ -35,17 +35,13 @@
                 <DockPanel Visibility="{Binding IsSearchPage, Converter={StaticResource BoolToVis}}">
                     <Border DockPanel.Dock="Top" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,12">
                         <StackPanel>
-                            <DockPanel LastChildFill="False" Margin="0,0,0,10">
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <Button Content="Tara" Style="{StaticResource AccentButton}" Command="{Binding ScanCommand}"/>
-                                    <Button Content="İptal" Command="{Binding CancelCommand}" Margin="0"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="Hesap" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBox Width="200" Text="{Binding AccountQuery, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"
-                                             ToolTip="Kilitlenen hesap adı (ör. kullanici)"/>
-                                </StackPanel>
-                            </DockPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,10">
+                                <TextBlock Text="Hesap" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBox Width="200" Text="{Binding AccountQuery, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"
+                                         ToolTip="Kilitlenen hesap adı (ör. kullanici)"/>
+                                <Button Content="Tara" Style="{StaticResource AccentButton}" Command="{Binding ScanCommand}" Margin="12,0,8,0" VerticalAlignment="Center"/>
+                                <Button Content="İptal" Command="{Binding CancelCommand}" Margin="0" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <RadioButton Content="Geri dönük" Margin="0,0,16,0" GroupName="TimeMode" VerticalAlignment="Center"
                                              IsChecked="{Binding TimeMode, Mode=TwoWay, Converter={StaticResource EnumEquals}, ConverterParameter=Lookback}"/>
