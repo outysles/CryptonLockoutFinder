@@ -1,14 +1,16 @@
 # Crypton Lockout Finder
 
 Active Directory hesap kilidi (lockout) araştırması — hangi DC, hangi kaynak bilgisayar, ne zaman.
-DC Security günlüğünde **4740** olaylarını ve LDAP `lockoutTime` durumunu okur. **Salt okunur**; AD'de değişiklik yapmaz.
+DC Security günlüğünde **4740** olaylarını okur. **Salt okunur**; AD'de değişiklik yapmaz.
+
+![Crypton Lockout Finder](docs/readme-banner.jpg)
 
 ## Özellikler
 
 - Bir veya birden fazla DC / AD sunucusu (kalıcı liste)
 - İsteğe bağlı kimlik bilgisi: Windows DPAPI (CurrentUser + entropi) ile şifreli saklama; yalnızca aynı Windows kullanıcısı çözer
-- Hesap filtresi veya penceredeki tüm kilit olayları (1–720 saat)
-- Sonuç: hesap, kaynak bilgisayar (`CallerComputerName`), DC, zaman çizelgesi; LDAP kilit özeti
+- Hesap filtresi veya penceredeki tüm kilit olayları; zaman: geri dönük (saat + dakika) veya yerel saat aralığı
+- Sonuç: hesap, kaynak bilgisayar (`CallerComputerName`), DC, zaman çizelgesi (4740)
 - CSV / Markdown dışa aktarma
 
 ## Derleme
