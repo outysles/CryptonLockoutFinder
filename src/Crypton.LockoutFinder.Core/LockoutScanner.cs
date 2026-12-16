@@ -168,6 +168,7 @@ public sealed class LockoutScanner
 
             return new LockoutEvent
             {
+                EventId = rec.Id,
                 TimeUtc = rec.TimeCreated?.ToUniversalTime() ?? DateTime.UtcNow,
                 Account = account,
                 AccountDomain = Data("TargetDomainName") ?? "",

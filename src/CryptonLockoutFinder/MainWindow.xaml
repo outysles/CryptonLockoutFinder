@@ -102,12 +102,11 @@
 
                     <Grid>
                         <Grid Visibility="{Binding HasResult, Converter={StaticResource InverseBoolToVis}}">
-                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" FontSize="36" Foreground="{StaticResource Accent}"
                                            HorizontalAlignment="Center" Margin="0,0,0,16"/>
-                                <TextBlock Text="Hesap adı girip Tara" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Style="{StaticResource Hint}" TextAlignment="Center" Margin="0,8,0,0"
-                                           Text="DC Security günlüğünde 4740 olayları ve LDAP kilit durumu okunur."/>
+                                <TextBlock Text="Tara" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                           Foreground="{StaticResource TextDim}"/>
                             </StackPanel>
                         </Grid>
 
@@ -124,6 +123,7 @@
                                           AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                                           CanUserAddRows="False" GridLinesVisibility="None" RowHeight="30">
                                     <DataGrid.Columns>
+                                        <DataGridTextColumn Header="EventID" Binding="{Binding EventId}" Width="70"/>
                                         <DataGridTextColumn Header="Zaman (UTC)" Binding="{Binding TimeUtc, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="150"/>
                                         <DataGridTextColumn Header="Hesap" Binding="{Binding Account}" Width="140"/>
                                         <DataGridTextColumn Header="Etki alanı" Binding="{Binding AccountDomain}" Width="120"/>
@@ -224,7 +224,7 @@
                                 <TextBlock Margin="0,0,0,16">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                            <Setter Property="Text" Value="Kayıtlı kimlik bilgisi yok. Tarama oturum kullanıcısıyla yapılır."/>
+                                            <Setter Property="Text" Value="Kayıtlı değil — oturum kullanıcısı kullanılır."/>
                                             <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
                                             <Setter Property="TextWrapping" Value="Wrap"/>
                                             <Style.Triggers>
@@ -236,8 +236,6 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,16"
-                                           Text="Parola Windows DPAPI (CurrentUser) ile şifrelenir; yalnızca bu Windows kullanıcısı çözer. Günlüğe veya rapora yazılmaz."/>
                                 <StackPanel Orientation="Horizontal">
                                     <Button Content="Kaydet / düzenle" Style="{StaticResource AccentButton}" Command="{Binding SaveCredentialCommand}"/>
                                     <Button Content="Sil" Style="{StaticResource DangerButton}" Command="{Binding DeleteCredentialCommand}" Margin="0"/>

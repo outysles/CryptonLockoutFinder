@@ -8,10 +8,11 @@ public static class Export
     public static void WriteCsv(ScanResult result, string path)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("ZamanUtc,Hesap,EtkiAlani,KaynakBilgisayar,DomainController,SID");
+        sb.AppendLine("EventID,ZamanUtc,Hesap,EtkiAlani,KaynakBilgisayar,DomainController,SID");
         foreach (var e in result.Events)
         {
-            sb.Append(Csv(e.TimeUtc.ToString("o", CultureInfo.InvariantCulture))).Append(',')
+            sb.Append(e.EventId).Append(',')
+              .Append(Csv(e.TimeUtc.ToString("o", CultureInfo.InvariantCulture))).Append(',')
               .Append(Csv(e.Account)).Append(',')
               .Append(Csv(e.AccountDomain)).Append(',')
               .Append(Csv(e.CallerComputer)).Append(',')

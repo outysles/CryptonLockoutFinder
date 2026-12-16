@@ -19,6 +19,7 @@ public sealed class AppSettings
 /// <summary>Security 4740 (hesap kilidi) olayı.</summary>
 public sealed class LockoutEvent
 {
+    public int EventId { get; set; } = 4740;
     public DateTime TimeUtc { get; set; }
     public string Account { get; set; } = "";
     public string AccountDomain { get; set; } = "";
