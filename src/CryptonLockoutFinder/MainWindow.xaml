@@ -1,0 +1,252 @@
+<Window x:Class="Crypton.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Crypton Lockout Finder"
+        Style="{StaticResource CryptonWindow}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1180" Height="760" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+            <DockPanel LastChildFill="False">
+                <Image Source="{StaticResource LogoImage}" Width="28" Height="28" DockPanel.Dock="Left"/>
+                <TextBlock Text="CRYPTON" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" Margin="10,0,0,0" DockPanel.Dock="Left"/>
+                <TextBlock Text="LOCKOUT FINDER" Foreground="{StaticResource TextDim}" FontSize="11" VerticalAlignment="Center" Margin="8,2,0,0" DockPanel.Dock="Left"/>
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Sol menü -->
+            <Border Grid.Column="0" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,10,0,0">
+                        <ToggleButton Style="{StaticResource NavButton}" IsChecked="{Binding IsSearchPage, Mode=OneWay}"
+                                      Command="{Binding GoSearchCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" Margin="0,0,10,0"/>
+                                <TextBlock Text="Ara" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <Button Style="{StaticResource GhostButton}" HorizontalContentAlignment="Left" Padding="12,10" Margin="6,8,6,2"
+                                Command="{Binding ToggleSettingsCommand}" Cursor="Hand">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE713;" Margin="0,0,10,0"/>
+                                <TextBlock Text="Ayarlar" VerticalAlignment="Center" Foreground="{StaticResource TextDim}"/>
+                                <TextBlock Style="{StaticResource Icon}" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{StaticResource TextFaint}" Text="&#xE70D;"
+                                           Visibility="{Binding SettingsExpanded, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock Style="{StaticResource Icon}" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{StaticResource TextFaint}" Text="&#xE76C;"
+                                           Visibility="{Binding SettingsExpanded, Converter={StaticResource InverseBoolToVis}}"/>
+                            </StackPanel>
+                        </Button>
+
+                        <StackPanel Margin="12,0,0,0" Visibility="{Binding SettingsExpanded, Converter={StaticResource BoolToVis}}">
+                            <ToggleButton Style="{StaticResource NavButton}" IsChecked="{Binding IsServersPage, Mode=OneWay}"
+                                          Command="{Binding GoServersCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE968;" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Sunucular" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton Style="{StaticResource NavButton}" IsChecked="{Binding IsCredentialsPage, Mode=OneWay}"
+                                          Command="{Binding GoCredentialsCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Kimlik bilgisi" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </ToggleButton>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- İçerik -->
+            <Grid Grid.Column="1">
+                <!-- Ara -->
+                <DockPanel Visibility="{Binding IsSearchPage, Converter={StaticResource BoolToVis}}">
+                    <Border DockPanel.Dock="Top" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,12">
+                        <DockPanel LastChildFill="True">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                                <Button Content="Tara" Style="{StaticResource AccentButton}" Command="{Binding ScanCommand}"/>
+                                <Button Content="İptal" Command="{Binding CancelCommand}" Margin="0"/>
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,12,0">
+                                <TextBlock Text="Saat" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBox Width="56" Text="{Binding LookbackHours, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"
+                                         ToolTip="Olay günlüğü arama penceresi (1–720 saat)"/>
+                            </StackPanel>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Text="Hesap" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBox Text="{Binding AccountQuery, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="sAMAccountName (boş = penceredeki tüm kilit olayları)"/>
+                            </DockPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border DockPanel.Dock="Bottom" Padding="16,8" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
+                                <Button Content="CSV" Command="{Binding ExportCsvCommand}"/>
+                                <Button Content="Markdown" Command="{Binding ExportMarkdownCommand}" Margin="0"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Status}" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </Border>
+
+                    <Grid>
+                        <Grid Visibility="{Binding HasResult, Converter={StaticResource InverseBoolToVis}}">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" FontSize="36" Foreground="{StaticResource Accent}"
+                                           HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                                <TextBlock Text="Hesap adı girip Tara" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                <TextBlock Style="{StaticResource Hint}" TextAlignment="Center" Margin="0,8,0,0"
+                                           Text="DC Security günlüğünde 4740 olayları ve LDAP kilit durumu okunur."/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="2*"/>
+                                <RowDefinition Height="5"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0" Margin="12">
+                                <TextBlock DockPanel.Dock="Top" Text="OLAYLAR (4740)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                <DataGrid ItemsSource="{Binding Events}" SelectedItem="{Binding SelectedEvent}"
+                                          AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                          CanUserAddRows="False" GridLinesVisibility="None" RowHeight="30">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Zaman (UTC)" Binding="{Binding TimeUtc, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="150"/>
+                                        <DataGridTextColumn Header="Hesap" Binding="{Binding Account}" Width="140"/>
+                                        <DataGridTextColumn Header="Etki alanı" Binding="{Binding AccountDomain}" Width="120"/>
+                                        <DataGridTextColumn Header="Kaynak bilgisayar" Binding="{Binding CallerComputer}" Width="*"/>
+                                        <DataGridTextColumn Header="DC" Binding="{Binding DomainController}" Width="160"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
+
+                            <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="{StaticResource BorderBrush}"/>
+
+                            <Grid Grid.Row="2" Margin="12,4,12,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <DockPanel Grid.Column="0">
+                                    <TextBlock DockPanel.Dock="Top" Text="LDAP KİLİT" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                    <DataGrid ItemsSource="{Binding Accounts}" AutoGenerateColumns="False" IsReadOnly="True"
+                                              HeadersVisibility="Column" CanUserAddRows="False" GridLinesVisibility="None" RowHeight="30">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Hesap" Binding="{Binding SamAccountName}" Width="120"/>
+                                            <DataGridCheckBoxColumn Header="Kilitli" Binding="{Binding IsLocked}" Width="60"/>
+                                            <DataGridTextColumn Header="LockoutTime" Binding="{Binding LockoutTimeUtc, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="130"/>
+                                            <DataGridTextColumn Header="badPwd" Binding="{Binding BadPwdCount}" Width="60"/>
+                                            <DataGridTextColumn Header="Sunucu" Binding="{Binding Server}" Width="*"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </DockPanel>
+                                <DockPanel Grid.Column="2">
+                                    <TextBlock DockPanel.Dock="Top" Text="UYARILAR" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                    <ListBox ItemsSource="{Binding Warnings}" BorderThickness="1" BorderBrush="{StaticResource BorderBrush}"
+                                             Background="{StaticResource Bg1}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{StaticResource Warning}" Margin="4"/>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </DockPanel>
+
+                <!-- Ayarlar → Sunucular -->
+                <ScrollViewer Visibility="{Binding IsServersPage, Converter={StaticResource BoolToVis}}"
+                              VerticalScrollBarVisibility="Auto" Padding="24">
+                    <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Panel}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="Host" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                                <TextBox Text="{Binding NewServerHost, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="dc01.ornek.local"/>
+                                <TextBlock Text="Görünen ad" Style="{StaticResource Label}"/>
+                                <TextBox Text="{Binding NewServerName, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Button Content="Ekle" Style="{StaticResource AccentButton}" Command="{Binding AddServerCommand}"
+                                        HorizontalAlignment="Left" Margin="0,14,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Panel}">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                    <Button DockPanel.Dock="Right" Content="Kaldır" Style="{StaticResource DangerButton}"
+                                            Command="{Binding RemoveServerCommand}" Margin="0"/>
+                                    <TextBlock Text="Kayıtlı sunucular" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <ListBox ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" MinHeight="200"
+                                         BorderThickness="0" Background="Transparent">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="4,2">
+                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                                          VerticalAlignment="Center" Margin="0,0,10,0"
+                                                          Checked="ServerEnabled_Changed" Unchecked="ServerEnabled_Changed"/>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Host}" Foreground="{StaticResource TextDim}" FontSize="12"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Ayarlar → Kimlik bilgisi -->
+                <ScrollViewer Visibility="{Binding IsCredentialsPage, Converter={StaticResource BoolToVis}}"
+                              VerticalScrollBarVisibility="Auto" Padding="24">
+                    <StackPanel MaxWidth="520" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Panel}">
+                            <StackPanel>
+                                <TextBlock Text="Durum" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                <TextBlock Margin="0,0,0,16">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Setter Property="Text" Value="Kayıtlı kimlik bilgisi yok. Tarama oturum kullanıcısıyla yapılır."/>
+                                            <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
+                                            <Setter Property="TextWrapping" Value="Wrap"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasSavedCredential}" Value="True">
+                                                    <Setter Property="Text" Value="{Binding SavedUserDisplay, StringFormat=Kayıtlı: {0}}"/>
+                                                    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,16"
+                                           Text="Parola Windows DPAPI (CurrentUser) ile şifrelenir; yalnızca bu Windows kullanıcısı çözer. Günlüğe veya rapora yazılmaz."/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Kaydet / düzenle" Style="{StaticResource AccentButton}" Command="{Binding SaveCredentialCommand}"/>
+                                    <Button Content="Sil" Style="{StaticResource DangerButton}" Command="{Binding DeleteCredentialCommand}" Margin="0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

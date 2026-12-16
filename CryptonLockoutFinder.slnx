@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Crypton.LockoutFinder.Core/Crypton.LockoutFinder.Core.csproj" />
+    <Project Path="src/CryptonLockoutFinder/CryptonLockoutFinder.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Crypton.LockoutFinder.Tests/Crypton.LockoutFinder.Tests.csproj" />
+  </Folder>
+</Solution>
