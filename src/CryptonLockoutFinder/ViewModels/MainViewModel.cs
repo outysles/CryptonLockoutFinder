@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows.Input;
 using Crypton.App.Mvvm;
 using Crypton.App.Services;
@@ -11,16 +12,20 @@ public enum AppPage { Search, Servers, Credentials }
 
 public sealed class MainViewModel : ObservableObject
 {
-    private readonly string _dataDir;
     private readonly SettingsStore _settingsStore;
     private readonly CredentialStore _credStore;
     private readonly LockoutScanner _scanner = new();
     private CancellationTokenSource? _cts;
 
     private AppPage _page = AppPage.Search;
-    private bool _settingsExpanded = true;
     private string _accountQuery = "";
+    private EventTimeMode _timeMode = EventTimeMode.Lookback;
     private int _lookbackHours = 24;
+    private int _lookbackMinutes;
+    private DateTime? _rangeStartDate;
+    private string _rangeStartTimeText = "00:00";
+    private DateTime? _rangeEndDate;
+    private string _rangeEndTimeText = "23:59";
     private string _status = "";
     private bool _isBusy;
     private ScanResult? _result;
@@ -33,7 +38,6 @@ public sealed class MainViewModel : ObservableObject
 
     public MainViewModel(string dataDir)
     {
-        _dataDir = dataDir;
         Directory.CreateDirectory(dataDir);
         _settingsStore = new SettingsStore(dataDir);
         _credStore = new CredentialStore(dataDir);
@@ -41,19 +45,28 @@ public sealed class MainViewModel : ObservableObject
         var settings = _settingsStore.Load();
         foreach (var s in settings.Servers)
             Servers.Add(s);
-        LookbackHours = settings.LookbackHours is >= 1 and <= 720 ? settings.LookbackHours : 24;
+
+        TimeMode = settings.TimeMode;
+        LookbackHours = settings.LookbackHours is >= 0 and <= 720 ? settings.LookbackHours : 24;
+        LookbackMinutes = Math.Clamp(settings.LookbackMinutes, 0, 59);
+        var rangeStart = settings.RangeStartLocal ?? DateTime.Today;
+        var rangeEnd = settings.RangeEndLocal ?? DateTime.Now;
+        RangeStartDate = rangeStart.Date;
+        RangeStartTimeText = rangeStart.ToString("HH:mm", CultureInfo.InvariantCulture);
+        RangeEndDate = rangeEnd.Date;
+        RangeEndTimeText = rangeEnd.ToString("HH:mm", CultureInfo.InvariantCulture);
+
         RefreshCredentialState();
 
         GoSearchCommand = new RelayCommand(() => Page = AppPage.Search);
-        GoServersCommand = new RelayCommand(() => { SettingsExpanded = true; Page = AppPage.Servers; });
-        GoCredentialsCommand = new RelayCommand(() => { SettingsExpanded = true; Page = AppPage.Credentials; });
-        ToggleSettingsCommand = new RelayCommand(() => SettingsExpanded = !SettingsExpanded);
+        GoServersCommand = new RelayCommand(() => Page = AppPage.Servers);
+        GoCredentialsCommand = new RelayCommand(() => Page = AppPage.Credentials);
 
         ScanCommand = new AsyncCommand(ScanAsync, () => !IsBusy && Servers.Any(s => s.Enabled));
         CancelCommand = new RelayCommand(Cancel, () => IsBusy);
         AddServerCommand = new RelayCommand(AddServer);
-        RemoveServerCommand = new RelayCommand(RemoveServer, () => SelectedServer != null);
-        ToggleServerCommand = new RelayCommand(_ => PersistServers());
+        RemoveServerCommand = new RelayCommand(p => RemoveServer(p as AdServer), p => p is AdServer || SelectedServer != null);
+        ToggleServerCommand = new RelayCommand(_ => PersistSettings());
         SaveCredentialCommand = new RelayCommand(EditCredential);
         DeleteCredentialCommand = new RelayCommand(DeleteCredential, () => HasSavedCredential);
         ExportCsvCommand = new RelayCommand(ExportCsv, () => Result?.Events.Count > 0);
@@ -62,8 +75,6 @@ public sealed class MainViewModel : ObservableObject
 
     public ObservableCollection<AdServer> Servers { get; } = new();
     public ObservableCollection<LockoutEvent> Events { get; } = new();
-    public ObservableCollection<AccountLockStatus> Accounts { get; } = new();
-    public ObservableCollection<string> Warnings { get; } = new();
 
     public AppPage Page
     {
@@ -83,25 +94,86 @@ public sealed class MainViewModel : ObservableObject
     public bool IsServersPage => Page == AppPage.Servers;
     public bool IsCredentialsPage => Page == AppPage.Credentials;
 
-    public bool SettingsExpanded
-    {
-        get => _settingsExpanded;
-        set => Set(ref _settingsExpanded, value);
-    }
-
     public string AccountQuery
     {
         get => _accountQuery;
         set => Set(ref _accountQuery, value);
     }
 
+    public EventTimeMode TimeMode
+    {
+        get => _timeMode;
+        set
+        {
+            if (Set(ref _timeMode, value))
+            {
+                Raise(nameof(IsLookbackTime));
+                Raise(nameof(IsRangeTime));
+                PersistSettings();
+            }
+        }
+    }
+
+    public bool IsLookbackTime => TimeMode == EventTimeMode.Lookback;
+    public bool IsRangeTime => TimeMode == EventTimeMode.Range;
+
     public int LookbackHours
     {
         get => _lookbackHours;
         set
         {
-            if (Set(ref _lookbackHours, Math.Clamp(value, 1, 720)))
-                PersistServers();
+            if (Set(ref _lookbackHours, Math.Clamp(value, 0, 720)))
+                PersistSettings();
+        }
+    }
+
+    public int LookbackMinutes
+    {
+        get => _lookbackMinutes;
+        set
+        {
+            if (Set(ref _lookbackMinutes, Math.Clamp(value, 0, 59)))
+                PersistSettings();
+        }
+    }
+
+    public DateTime? RangeStartDate
+    {
+        get => _rangeStartDate;
+        set
+        {
+            if (Set(ref _rangeStartDate, value))
+                PersistSettings();
+        }
+    }
+
+    public string RangeStartTimeText
+    {
+        get => _rangeStartTimeText;
+        set
+        {
+            if (Set(ref _rangeStartTimeText, value))
+                PersistSettings();
+        }
+    }
+
+    public DateTime? RangeEndDate
+    {
+        get => _rangeEndDate;
+        set
+        {
+            if (Set(ref _rangeEndDate, value))
+                PersistSettings();
+        }
+    }
+
+    public string RangeEndTimeText
+    {
+        get => _rangeEndTimeText;
+        set
+        {
+            if (Set(ref _rangeEndTimeText, value))
+                PersistSettings();
         }
     }
 
@@ -183,7 +255,6 @@ public sealed class MainViewModel : ObservableObject
     public ICommand GoSearchCommand { get; }
     public ICommand GoServersCommand { get; }
     public ICommand GoCredentialsCommand { get; }
-    public ICommand ToggleSettingsCommand { get; }
     public ICommand ScanCommand { get; }
     public ICommand CancelCommand { get; }
     public ICommand AddServerCommand { get; }
@@ -194,6 +265,24 @@ public sealed class MainViewModel : ObservableObject
     public ICommand ExportCsvCommand { get; }
     public ICommand ExportMarkdownCommand { get; }
 
+    private EventTimeSettings BuildTimeSettings() => new()
+    {
+        Mode = TimeMode,
+        LookbackHours = LookbackHours,
+        LookbackMinutes = LookbackMinutes,
+        RangeStartLocal = CombineLocal(RangeStartDate, RangeStartTimeText),
+        RangeEndLocal = CombineLocal(RangeEndDate, RangeEndTimeText),
+    };
+
+    private static DateTime CombineLocal(DateTime? date, string timeText)
+    {
+        var d = date ?? DateTime.Today;
+        if (!TimeSpan.TryParse(timeText, CultureInfo.InvariantCulture, out var ts)
+            && !TimeSpan.TryParse(timeText, out ts))
+            ts = TimeSpan.Zero;
+        return d.Date + ts;
+    }
+
     private async Task ScanAsync()
     {
         Cancel();
@@ -201,8 +290,6 @@ public sealed class MainViewModel : ObservableObject
         IsBusy = true;
         Status = "Taranıyor…";
         Events.Clear();
-        Accounts.Clear();
-        Warnings.Clear();
         Result = null;
         SelectedEvent = null;
 
@@ -210,6 +297,7 @@ public sealed class MainViewModel : ObservableObject
         try
         {
             cred = _credStore.Load();
+            var time = BuildTimeSettings();
             var progress = new Progress<ScanProgress>(p =>
                 Status = $"{p.Server} — {p.Phase}" + (string.IsNullOrEmpty(p.Detail) ? "" : $" ({p.Detail})"));
 
@@ -217,17 +305,17 @@ public sealed class MainViewModel : ObservableObject
                 Servers.ToList(),
                 cred,
                 string.IsNullOrWhiteSpace(AccountQuery) ? null : AccountQuery,
-                LookbackHours,
+                time,
                 progress,
                 _cts.Token).ConfigureAwait(true);
 
             foreach (var e in result.Events) Events.Add(e);
-            foreach (var a in result.Accounts) Accounts.Add(a);
-            foreach (var w in result.Warnings) Warnings.Add(w);
             Result = result;
             SelectedEvent = Events.FirstOrDefault();
-            Status = $"{Events.Count} olay, {Accounts.Count} hesap" +
-                     (Warnings.Count > 0 ? $", {Warnings.Count} uyarı" : "");
+
+            Status = $"{Events.Count} olay";
+            if (result.Warnings.Count > 0)
+                Status += " · " + string.Join(" · ", result.Warnings.Take(3));
         }
         catch (OperationCanceledException)
         {
@@ -273,26 +361,25 @@ public sealed class MainViewModel : ObservableObject
         });
         NewServerHost = "";
         NewServerName = "";
-        PersistServers();
+        PersistSettings();
     }
 
-    private void RemoveServer()
+    private void RemoveServer(AdServer? server)
     {
-        if (SelectedServer == null) return;
-        if (!Dialogs.Confirm("Sunucuyu kaldır", $"{SelectedServer.Host} listeden kaldırılsın mı?", "Kaldır", danger: true))
+        server ??= SelectedServer;
+        if (server == null) return;
+        if (!Dialogs.Confirm("Sunucuyu kaldır", $"{server.Host} listeden kaldırılsın mı?", "Kaldır", danger: true))
             return;
-        Servers.Remove(SelectedServer);
-        SelectedServer = null;
-        PersistServers();
+        Servers.Remove(server);
+        if (ReferenceEquals(SelectedServer, server)) SelectedServer = null;
+        PersistSettings();
     }
 
-    private void PersistServers()
+    private void PersistSettings()
     {
-        _settingsStore.Save(new AppSettings
-        {
-            Servers = Servers.ToList(),
-            LookbackHours = LookbackHours,
-        });
+        var settings = new AppSettings { Servers = Servers.ToList() };
+        BuildTimeSettings().ApplyTo(settings);
+        _settingsStore.Save(settings);
     }
 
     private void EditCredential()

@@ -10,7 +10,7 @@
     <Color x:Key="BorderColor">#30333A</Color>
     <Color x:Key="TextColor">#E6E8EC</Color>
     <Color x:Key="TextDimColor">#9CA1AA</Color>
-    <Color x:Key="AccentColor">#FFC04D</Color>
+    <Color x:Key="AccentColor">#A6FF00</Color>
 
     <SolidColorBrush x:Key="Bg0" Color="{StaticResource Bg0Color}"/>
     <SolidColorBrush x:Key="Bg1" Color="{StaticResource Bg1Color}"/>
@@ -22,12 +22,12 @@
     <SolidColorBrush x:Key="TextDim" Color="{StaticResource TextDimColor}"/>
     <SolidColorBrush x:Key="TextFaint" Color="#6C717A"/>
     <SolidColorBrush x:Key="Accent" Color="{StaticResource AccentColor}"/>
-    <SolidColorBrush x:Key="AccentSoft" Color="#26FFC04D"/>
+    <SolidColorBrush x:Key="AccentSoft" Color="#1FA6FF00"/>
     <SolidColorBrush x:Key="AccentText" Color="#121314"/>
     <SolidColorBrush x:Key="Danger" Color="#FF6B5E"/>
     <SolidColorBrush x:Key="DangerSoft" Color="#22FF6B5E"/>
     <SolidColorBrush x:Key="Warning" Color="#FFC04D"/>
-    <SolidColorBrush x:Key="SelectionBg" Color="#332A1A"/>
+    <SolidColorBrush x:Key="SelectionBg" Color="#2A3322"/>
 
     <FontFamily x:Key="Mono">Cascadia Mono, Consolas, Courier New</FontFamily>
     <!-- Windows 10/11 yerleşik simge yazı tipi -->
@@ -36,9 +36,9 @@
     <CornerRadius x:Key="RadiusSmall">4</CornerRadius>
 
     <!-- Sistem vurgu renklerini koyu temaya uydur -->
-    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#332A1A"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#2A3322"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{StaticResource TextColor}"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#2A2218"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#252B20"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{StaticResource TextColor}"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="{StaticResource Bg2Color}"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="{StaticResource Bg2Color}"/>
@@ -173,8 +173,8 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#FFD27A"/>
-                <Setter Property="BorderBrush" Value="#FFD27A"/>
+                <Setter Property="Background" Value="#BEFF4A"/>
+                <Setter Property="BorderBrush" Value="#BEFF4A"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -566,7 +566,7 @@
                     <Ellipse x:Name="e" Width="16" Height="16" Fill="{StaticResource Accent}" Stroke="{StaticResource Bg1}" StrokeThickness="3"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="e" Property="Fill" Value="#FFD27A"/>
+                            <Setter TargetName="e" Property="Fill" Value="#BEFF4A"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -854,8 +854,8 @@
             <DrawingGroup>
             <GeometryDrawing Brush="#1C1D1F" Geometry="M28,0 H228 A28,28 0 0 1 256,28 V228 A28,28 0 0 1 228,256 H28 A28,28 0 0 1 0,228 V28 A28,28 0 0 1 28,0 Z"/>
             <GeometryDrawing Geometry="M14,14 H242 V242 H14 Z"><GeometryDrawing.Pen><Pen Brush="#3A3D42" Thickness="4"/></GeometryDrawing.Pen></GeometryDrawing>
-            <GeometryDrawing Brush="#FFC04D" Geometry="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
-            <GeometryDrawing Brush="#FFC04D" Geometry="M108,114 L114,114 L114,142 L108,142 Z M118,114 L138,114 L138,119 L124,119 L124,125 L136,125 L136,130 L124,130 L124,142 L118,142 Z M144,114 L150,114 L150,142 L144,142 Z M154,114 L174,114 L174,119 L160,119 L160,125 L172,125 L172,130 L160,130 L160,137 L174,137 L174,142 L154,142 Z"/>
+            <GeometryDrawing Brush="#A6FF00" Geometry="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
+            <GeometryDrawing Brush="#E4E6EA" Geometry="M108,114 L118,114 L118,144 L130,144 L130,154 L108,154 Z M136,114 L164,114 L164,124 L146,124 L146,130 L158,130 L158,138 L146,138 L146,154 L136,154 Z"/>
             </DrawingGroup>
         </DrawingImage.Drawing>
     </DrawingImage>
@@ -865,20 +865,27 @@
         <Setter Property="Padding" Value="12,10"/>
         <Setter Property="Margin" Value="6,2"/>
         <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
-        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Background" Value="{StaticResource Bg2}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderStrong}"/>
+        <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="{StaticResource RadiusSmall}" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="b" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource RadiusSmall}" Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="b" Property="Background" Value="{StaticResource Bg3}"/>
+                            <Setter TargetName="b" Property="BorderBrush" Value="#50555E"/>
                             <Setter Property="Foreground" Value="{StaticResource Text}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="b" Property="Background" Value="{StaticResource AccentSoft}"/>
+                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
                             <Setter Property="Foreground" Value="{StaticResource Accent}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>

@@ -12,8 +12,11 @@ public sealed class AdServer
 public sealed class AppSettings
 {
     public List<AdServer> Servers { get; set; } = [];
-    /// <summary>Olay günlüğü arama penceresi (saat).</summary>
+    public EventTimeMode TimeMode { get; set; } = EventTimeMode.Lookback;
     public int LookbackHours { get; set; } = 24;
+    public int LookbackMinutes { get; set; }
+    public DateTime? RangeStartLocal { get; set; }
+    public DateTime? RangeEndLocal { get; set; }
 }
 
 /// <summary>Security 4740 (hesap kilidi) olayı.</summary>
@@ -54,7 +57,7 @@ public sealed class ScanResult
     public List<string> Warnings { get; set; } = [];
     public DateTime FinishedUtc { get; set; } = DateTime.UtcNow;
     public string? QueryAccount { get; set; }
-    public int LookbackHours { get; set; }
+    public string TimeWindowLabel { get; set; } = "";
 }
 
 public static class AppPaths

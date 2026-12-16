@@ -28,7 +28,7 @@ public static class Export
         sb.AppendLine("# Crypton Lockout Finder");
         sb.AppendLine();
         sb.AppendLine($"- Sorgu: {(result.QueryAccount ?? "(tüm kilitler)")}");
-        sb.AppendLine($"- Pencere: son {result.LookbackHours} saat");
+        sb.AppendLine($"- Pencere: {result.TimeWindowLabel}");
         sb.AppendLine($"- Bitiş (UTC): {result.FinishedUtc:o}");
         sb.AppendLine();
         sb.AppendLine("## Olaylar (4740)");

@@ -78,6 +78,22 @@ public class StoreTests
     }
 
     [Fact]
+    public void EventTime_lookback_and_range()
+    {
+        var lb = new EventTimeSettings { Mode = EventTimeMode.Lookback, LookbackHours = 1, LookbackMinutes = 30 };
+        var (s1, e1) = EventTimeWindow.Resolve(lb);
+        Assert.True(e1 > s1);
+        Assert.InRange((e1 - s1).TotalMinutes, 89.9, 90.1);
+
+        var start = new DateTime(2026, 1, 1, 10, 0, 0);
+        var end = new DateTime(2026, 1, 1, 12, 0, 0);
+        var rng = new EventTimeSettings { Mode = EventTimeMode.Range, RangeStartLocal = start, RangeEndLocal = end };
+        var (s2, e2) = EventTimeWindow.Resolve(rng);
+        Assert.Equal(DateTime.SpecifyKind(start, DateTimeKind.Local).ToUniversalTime(), s2);
+        Assert.Equal(DateTime.SpecifyKind(end, DateTimeKind.Local).ToUniversalTime(), e2);
+    }
+
+    [Fact]
     public void Export_csv_escapes_formula()
     {
         var dir = Path.Combine(Path.GetTempPath(), "crypton-lf-exp-" + Guid.NewGuid().ToString("N"));
