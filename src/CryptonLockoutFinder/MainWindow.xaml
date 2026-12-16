@@ -35,46 +35,37 @@
                 <DockPanel Visibility="{Binding IsSearchPage, Converter={StaticResource BoolToVis}}">
                     <Border DockPanel.Dock="Top" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,12">
                         <StackPanel>
-                            <DockPanel LastChildFill="False" Margin="0,0,0,12">
+                            <DockPanel LastChildFill="False" Margin="0,0,0,10">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
                                     <Button Content="Tara" Style="{StaticResource AccentButton}" Command="{Binding ScanCommand}"/>
                                     <Button Content="İptal" Command="{Binding CancelCommand}" Margin="0"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="Hesap" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBox Width="220" Text="{Binding AccountQuery, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
-                                    <RadioButton Content="Geri dönük" Margin="20,0,16,0" GroupName="TimeMode" VerticalAlignment="Center"
-                                                 IsChecked="{Binding TimeMode, Mode=TwoWay, Converter={StaticResource EnumEquals}, ConverterParameter=Lookback}"/>
-                                    <RadioButton Content="Saat aralığı" GroupName="TimeMode" VerticalAlignment="Center"
-                                                 IsChecked="{Binding TimeMode, Mode=TwoWay, Converter={StaticResource EnumEquals}, ConverterParameter=Range}"/>
+                                    <TextBox Width="200" Text="{Binding AccountQuery, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"
+                                             ToolTip="Kilitlenen hesap adı (ör. kullanici)"/>
                                 </StackPanel>
                             </DockPanel>
-                            <StackPanel Orientation="Horizontal" Visibility="{Binding IsLookbackTime, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="Saat" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBox Width="52" Text="{Binding LookbackHours, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
-                                <TextBlock Text="Dakika" Style="{StaticResource Label}" Margin="16,0,8,0" VerticalAlignment="Center"/>
-                                <TextBox Width="52" Text="{Binding LookbackMinutes, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <RadioButton Content="Geri dönük" Margin="0,0,16,0" GroupName="TimeMode" VerticalAlignment="Center"
+                                             IsChecked="{Binding TimeMode, Mode=TwoWay, Converter={StaticResource EnumEquals}, ConverterParameter=Lookback}"/>
+                                <RadioButton Content="Saat aralığı" Margin="0,0,20,0" GroupName="TimeMode" VerticalAlignment="Center"
+                                             IsChecked="{Binding TimeMode, Mode=TwoWay, Converter={StaticResource EnumEquals}, ConverterParameter=Range}"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsLookbackTime, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Saat" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBox Width="52" Text="{Binding LookbackHours, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Dakika" Style="{StaticResource Label}" Margin="14,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBox Width="52" Text="{Binding LookbackMinutes, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsRangeTime, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Başlangıç" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <DatePicker SelectedDate="{Binding RangeStartDate, UpdateSourceTrigger=PropertyChanged}" Width="130" VerticalAlignment="Center"/>
+                                    <TextBox Width="56" Margin="8,0,16,0" Text="{Binding RangeStartTimeText, UpdateSourceTrigger=PropertyChanged}" ToolTip="HH:mm" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Bitiş" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <DatePicker SelectedDate="{Binding RangeEndDate, UpdateSourceTrigger=PropertyChanged}" Width="130" VerticalAlignment="Center"/>
+                                    <TextBox Width="56" Margin="8,0,0,0" Text="{Binding RangeEndTimeText, UpdateSourceTrigger=PropertyChanged}" ToolTip="HH:mm" VerticalAlignment="Center"/>
+                                </StackPanel>
                             </StackPanel>
-                            <Grid Visibility="{Binding IsRangeTime, Converter={StaticResource BoolToVis}}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Başlangıç" Style="{StaticResource Label}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
-                                    <DatePicker SelectedDate="{Binding RangeStartDate, UpdateSourceTrigger=PropertyChanged}" Width="140"/>
-                                    <TextBox Width="64" Margin="10,0,0,0" Text="{Binding RangeStartTimeText, UpdateSourceTrigger=PropertyChanged}" ToolTip="HH:mm"/>
-                                </StackPanel>
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Bitiş" Style="{StaticResource Label}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
-                                    <DatePicker SelectedDate="{Binding RangeEndDate, UpdateSourceTrigger=PropertyChanged}" Width="140"/>
-                                    <TextBox Width="64" Margin="10,0,0,0" Text="{Binding RangeEndTimeText, UpdateSourceTrigger=PropertyChanged}" ToolTip="HH:mm"/>
-                                </StackPanel>
-                            </Grid>
                         </StackPanel>
                     </Border>
                     <Border DockPanel.Dock="Bottom" Padding="16,8" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
@@ -87,9 +78,25 @@
                         </DockPanel>
                     </Border>
                     <Grid Margin="12">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasResult, Converter={StaticResource InverseBoolToVis}}">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" FontSize="36" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
-                            <TextBlock Text="Tara" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource TextDim}"/>
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520"
+                                    Visibility="{Binding HasResult, Converter={StaticResource InverseBoolToVis}}">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" FontSize="40" Foreground="{StaticResource Accent}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                            <TextBlock Text="Henüz tarama yapılmadı" FontSize="20" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                            <TextBlock Style="{StaticResource Hint}" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center"
+                                       Text="Hesap adını girip “Tara” ile başlayın. 4740 kilit olayları, kaynak bilgisayar ve DC burada görünür."/>
+                            <WrapPanel HorizontalAlignment="Center" Margin="0,22,0,0">
+                                <Border Background="{StaticResource AccentSoft}" CornerRadius="12" Padding="12,5" Margin="4">
+                                    <TextBlock Text="Olay 4740" Foreground="{StaticResource TextDim}" FontSize="12"/>
+                                </Border>
+                                <Border Background="{StaticResource AccentSoft}" CornerRadius="12" Padding="12,5" Margin="4">
+                                    <TextBlock Text="Kaynak PC" Foreground="{StaticResource TextDim}" FontSize="12"/>
+                                </Border>
+                                <Border Background="{StaticResource AccentSoft}" CornerRadius="12" Padding="12,5" Margin="4">
+                                    <TextBlock Text="DC" Foreground="{StaticResource TextDim}" FontSize="12"/>
+                                </Border>
+                            </WrapPanel>
                         </StackPanel>
                         <DockPanel Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
                             <TextBlock DockPanel.Dock="Top" Text="OLAYLAR (4740)" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
