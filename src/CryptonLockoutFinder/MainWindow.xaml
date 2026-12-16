@@ -35,22 +35,20 @@
                 <DockPanel Visibility="{Binding IsSearchPage, Converter={StaticResource BoolToVis}}">
                     <Border DockPanel.Dock="Top" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,12">
                         <StackPanel>
-                            <DockPanel LastChildFill="True" Margin="0,0,0,12">
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                            <DockPanel LastChildFill="False" Margin="0,0,0,12">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
                                     <Button Content="Tara" Style="{StaticResource AccentButton}" Command="{Binding ScanCommand}"/>
                                     <Button Content="İptal" Command="{Binding CancelCommand}" Margin="0"/>
                                 </StackPanel>
-                                <DockPanel>
-                                    <TextBlock DockPanel.Dock="Left" Text="Hesap" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBox Text="{Binding AccountQuery, UpdateSourceTrigger=PropertyChanged}"/>
-                                </DockPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Hesap" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBox Width="220" Text="{Binding AccountQuery, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+                                    <RadioButton Content="Geri dönük" Margin="20,0,16,0" GroupName="TimeMode" VerticalAlignment="Center"
+                                                 IsChecked="{Binding TimeMode, Mode=TwoWay, Converter={StaticResource EnumEquals}, ConverterParameter=Lookback}"/>
+                                    <RadioButton Content="Saat aralığı" GroupName="TimeMode" VerticalAlignment="Center"
+                                                 IsChecked="{Binding TimeMode, Mode=TwoWay, Converter={StaticResource EnumEquals}, ConverterParameter=Range}"/>
+                                </StackPanel>
                             </DockPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <RadioButton Content="Geri dönük" Margin="0,0,20,0" GroupName="TimeMode"
-                                             IsChecked="{Binding TimeMode, Mode=TwoWay, Converter={StaticResource EnumEquals}, ConverterParameter=Lookback}"/>
-                                <RadioButton Content="Saat aralığı" GroupName="TimeMode"
-                                             IsChecked="{Binding TimeMode, Mode=TwoWay, Converter={StaticResource EnumEquals}, ConverterParameter=Range}"/>
-                            </StackPanel>
                             <StackPanel Orientation="Horizontal" Visibility="{Binding IsLookbackTime, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="Saat" Style="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                 <TextBox Width="52" Text="{Binding LookbackHours, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
