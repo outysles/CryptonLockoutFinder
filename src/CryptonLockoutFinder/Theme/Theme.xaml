@@ -849,16 +849,7 @@
     <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator" BasedOn="{StaticResource {x:Type Separator}}"/>
 
     <!-- Logo: Crypton C + LF monogramı (amber) -->
-    <DrawingImage x:Key="LogoImage">
-        <DrawingImage.Drawing>
-            <DrawingGroup>
-            <GeometryDrawing Brush="#1C1D1F" Geometry="M28,0 H228 A28,28 0 0 1 256,28 V228 A28,28 0 0 1 228,256 H28 A28,28 0 0 1 0,228 V28 A28,28 0 0 1 28,0 Z"/>
-            <GeometryDrawing Geometry="M14,14 H242 V242 H14 Z"><GeometryDrawing.Pen><Pen Brush="#3A3D42" Thickness="4"/></GeometryDrawing.Pen></GeometryDrawing>
-            <GeometryDrawing Brush="#A6FF00" Geometry="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
-            <GeometryDrawing Brush="#A6FF00" Geometry="M108.13,114.35 L118.77,114.35 L118.77,144.25 L132.08,144.25 L132.08,141.65 L114.28,141.65 L114.28,127.58 L130.08,127.58 L130.08,119.35 L114.28,119.35 L114.28,114.35 L108.13,114.35 Z M136.05,114.35 L157.89,114.35 L157.89,119.35 L144.25,119.35 L144.25,126.06 L156.16,126.06 L156.16,131.22 L144.25,131.22 L144.25,141.65 L136.05,141.65 L136.05,114.35 Z"/>
-            </DrawingGroup>
-        </DrawingImage.Drawing>
-    </DrawingImage>
+    <BitmapImage x:Key="LogoImage" UriSource="pack://application:,,,/Assets/logo.png"/>
 
     <Style x:Key="NavButton" TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
